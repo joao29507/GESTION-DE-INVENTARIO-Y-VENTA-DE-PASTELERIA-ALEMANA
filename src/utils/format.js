@@ -4,8 +4,8 @@ export function uid(prefix = "id") {
 
 export function euro(n) {
   return (
-    n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-    " €"
+    n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+    " $"
   );
 }
 

@@ -41,7 +41,7 @@ export default function ProductFormModal({ initial, onClose, onSave }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
             <div>
-              <label className="bh-label">Precio (€)</label>
+              <label className="bh-label">Precio ($)</label>
               <input className="bh-input bh-focus" required type="number" step="0.10" min="0" value={form.price} onChange={(e) => set("price", e.target.value)} />
             </div>
             <div>
