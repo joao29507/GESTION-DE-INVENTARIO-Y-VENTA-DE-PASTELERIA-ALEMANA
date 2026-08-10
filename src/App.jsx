@@ -2,14 +2,16 @@ import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
 import { SEED_PRODUCTS } from "./data/seedProducts.js";
+import { SEED_INGREDIENTS } from "./data/seedIngredients.js";
 import { loadData, saveData } from "./utils/storage.js";
-import { uid } from "./utils/format.js";
+import { uid, invoiceNumber } from "./utils/format.js";
 
 import LoginScreen from "./components/LoginScreen.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Toast from "./components/Toast.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import AdminInventory from "./components/AdminInventory.jsx";
+import AdminIngredients from "./components/AdminIngredients.jsx";
 import AdminOrders from "./components/AdminOrders.jsx";
 import CustomerCatalog from "./components/CustomerCatalog.jsx";
 import CustomerCart from "./components/CustomerCart.jsx";
@@ -19,6 +21,7 @@ import CustomerOrders from "./components/CustomerOrders.jsx";
 export default function App() {
   const [ready, setReady] = useState(false);
   const [products, setProducts] = useState([]);
+  const [ingredients, setIngredients] = useState([]);
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
   const [session, setSession] = useState(null);
@@ -41,10 +44,16 @@ export default function App() {
       p = SEED_PRODUCTS;
       await saveData("bh_products", true, p);
     }
+    let i = await loadData("bh_ingredients", true, null);
+    if (!i) {
+      i = SEED_INGREDIENTS;
+      await saveData("bh_ingredients", true, i);
+    }
     let o = await loadData("bh_orders", true, []);
     let s = await loadData("bh_session", false, null);
     setUsers(u);
     setProducts(p);
+    setIngredients(i);
     setOrders(o);
     if (s) {
       const found = u.find((x) => x.username === s.username);
@@ -110,6 +119,34 @@ export default function App() {
     await saveData("bh_session", false, null);
   }
 
+  async function resetAllData() {
+    const confirmed = window.confirm("¿Quieres borrar todos los datos guardados y volver a los valores iniciales?");
+    if (!confirmed) return;
+
+    const storedKeys = Object.keys(localStorage).filter((key) => key.startsWith("bh_store::"));
+    storedKeys.forEach((key) => localStorage.removeItem(key));
+
+    const adminUser = [{ username: "admin", password: "admin123", role: "admin", name: "Administrador" }];
+    const freshProducts = SEED_PRODUCTS;
+    const freshIngredients = SEED_INGREDIENTS;
+
+    setUsers(adminUser);
+    setProducts(freshProducts);
+    setIngredients(freshIngredients);
+    setOrders([]);
+    setCart([]);
+    setSession(null);
+    setView("dashboard");
+
+    await saveData("bh_users", true, adminUser);
+    await saveData("bh_products", true, freshProducts);
+    await saveData("bh_ingredients", true, freshIngredients);
+    await saveData("bh_orders", true, []);
+    await saveData("bh_session", false, null);
+
+    showToast("Datos reiniciados", "ok");
+  }
+
   async function saveProduct(product) {
     let updated;
     if (product.id) updated = products.map((p) => (p.id === product.id ? product : p));
@@ -124,6 +161,22 @@ export default function App() {
     setProducts(updated);
     await saveData("bh_products", true, updated);
     showToast("Producto eliminado");
+  }
+
+  async function saveIngredient(ingredient) {
+    let updated;
+    if (ingredient.id) updated = ingredients.map((i) => (i.id === ingredient.id ? ingredient : i));
+    else updated = [...ingredients, { ...ingredient, id: uid("ing") }];
+    setIngredients(updated);
+    await saveData("bh_ingredients", true, updated);
+    showToast("Ingrediente guardado");
+  }
+
+  async function deleteIngredient(id) {
+    const updated = ingredients.filter((i) => i.id !== id);
+    setIngredients(updated);
+    await saveData("bh_ingredients", true, updated);
+    showToast("Ingrediente eliminado");
   }
 
   async function updateOrderStatus(orderId, status) {
@@ -180,6 +233,7 @@ export default function App() {
     const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
     const newOrder = {
       id: uid("ord"),
+      invoiceId: invoiceNumber(),
       customerUsername: session.username,
       customerName: session.name,
       items: cart,
@@ -216,10 +270,11 @@ export default function App() {
 
   return (
     <div className="bh-root">
-      <Navbar session={session} onLogout={handleLogout} cartCount={cartCount} view={view} setView={setView} isAdmin={isAdmin} />
+      <Navbar session={session} onLogout={handleLogout} onResetData={resetAllData} cartCount={cartCount} view={view} setView={setView} isAdmin={isAdmin} />
 
       {isAdmin && view === "dashboard" && <AdminDashboard products={products} orders={orders} />}
       {isAdmin && view === "inventory" && <AdminInventory products={products} onSave={saveProduct} onDelete={deleteProduct} />}
+      {isAdmin && view === "ingredients" && <AdminIngredients ingredients={ingredients} onSave={saveIngredient} onDelete={deleteIngredient} />}
       {isAdmin && view === "orders" && <AdminOrders orders={orders} onUpdateStatus={updateOrderStatus} />}
 
       {!isAdmin && view === "catalog" && <CustomerCatalog products={products} onAdd={addToCart} />}

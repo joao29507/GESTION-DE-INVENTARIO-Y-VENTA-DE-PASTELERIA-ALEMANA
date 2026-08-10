@@ -1,8 +1,12 @@
-import { ClipboardList } from "lucide-react";
+import { useState } from "react";
+import { ClipboardList, ReceiptText } from "lucide-react";
 import { euro, fmtDate } from "../utils/format.js";
 import StatusPill from "./StatusPill.jsx";
+import InvoiceModal from "./InvoiceModal.jsx";
 
 export default function CustomerOrders({ orders }) {
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
   return (
     <div style={{ padding: 26, maxWidth: 800, margin: "0 auto" }}>
       <h2 className="bh-serif" style={{ fontSize: 26, fontWeight: 700, marginBottom: 18 }}>Mis pedidos</h2>
@@ -15,9 +19,22 @@ export default function CustomerOrders({ orders }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {orders.map((o) => (
           <div key={o.id} className="bh-ticket" style={{ padding: 18 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-              <div className="bh-mono" style={{ fontSize: 11.5, color: "#8a7a54" }}>#{o.id.slice(-6).toUpperCase()} · {fmtDate(o.date)}</div>
-              <StatusPill status={o.status} />
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <div className="bh-mono" style={{ fontSize: 11.5, color: "#8a7a54" }}>
+                Factura {o.invoiceId || `#${o.id.slice(-6).toUpperCase()}`} · {fmtDate(o.date)}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <StatusPill status={o.status} />
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(o)}
+                  className="bh-btn bh-btn-secondary"
+                  style={{ padding: "6px 10px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <ReceiptText size={14} />
+                  Ver factura
+                </button>
+              </div>
             </div>
             <div style={{ borderTop: "1px dashed #cbb98a", paddingTop: 10 }}>
               {o.items.map((it) => (
@@ -34,6 +51,8 @@ export default function CustomerOrders({ orders }) {
           </div>
         ))}
       </div>
+
+      <InvoiceModal order={selectedOrder} onClose={() => setSelectedOrder(null)} />
     </div>
   );
 }

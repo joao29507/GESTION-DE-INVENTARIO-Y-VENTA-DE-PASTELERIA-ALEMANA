@@ -1,10 +1,11 @@
-import { LayoutDashboard, Package, ClipboardList, Store, ShoppingCart, User, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardList, Store, ShoppingCart, User, LogOut, Wheat } from "lucide-react";
 import { STORE_NAME } from "../data/constants.js";
 
-export default function Navbar({ session, onLogout, cartCount, view, setView, isAdmin }) {
+export default function Navbar({ session, onLogout, onResetData, cartCount, view, setView, isAdmin }) {
   const adminLinks = [
     { id: "dashboard", label: "Resumen", icon: LayoutDashboard },
     { id: "inventory", label: "Inventario", icon: Package },
+    { id: "ingredients", label: "Ingredientes", icon: Wheat },
     { id: "orders", label: "Pedidos", icon: ClipboardList },
   ];
   const customerLinks = [
@@ -31,7 +32,7 @@ export default function Navbar({ session, onLogout, cartCount, view, setView, is
             fontWeight: 700,
           }}
         >
-          {isAdmin ? "Admin" : "Cliente"}
+          {isAdmin ? "Admin" : "Vendedor"}
         </span>
       </div>
 
@@ -43,7 +44,22 @@ export default function Navbar({ session, onLogout, cartCount, view, setView, is
         ))}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        {isAdmin && (
+          <button
+            className="bh-btn bh-btn-sm bh-focus"
+            style={{
+              background: "transparent",
+              border: "1px solid rgba(255,255,255,0.22)",
+              color: "var(--parchment-light)",
+              opacity: 0.8,
+              padding: "6px 10px",
+            }}
+            onClick={onResetData}
+          >
+            Reiniciar
+          </button>
+        )}
         <span style={{ fontSize: 13, opacity: .85, display: "flex", alignItems: "center", gap: 6 }}>
           <User size={14} /> {session.name}
         </span>

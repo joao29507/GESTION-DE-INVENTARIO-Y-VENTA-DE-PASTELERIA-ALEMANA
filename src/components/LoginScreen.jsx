@@ -3,17 +3,21 @@ import { Loader2 } from "lucide-react";
 import { STORE_NAME, TAGLINE } from "../data/constants.js";
 
 export default function LoginScreen({ onLogin, onRegister }) {
-  const [mode, setMode] = useState("login");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(e) {
-    e.preventDefault();
+  async function selectRole(role) {
     setBusy(true);
-    if (mode === "login") await onLogin(username.trim(), password);
-    else await onRegister(username.trim(), password, name.trim());
+    if (role === "admin") {
+      await onLogin("admin", "admin123");
+    } else {
+      const tempName = "Vendedor";
+      const tempUser = `vendedor_${Date.now()}`;
+      const tempPass = "vendedor123";
+      const success = await onRegister(tempUser, tempPass, tempName);
+      if (!success) {
+        await onLogin(tempUser, tempPass);
+      }
+    }
     setBusy(false);
   }
 
@@ -65,66 +69,39 @@ export default function LoginScreen({ onLogin, onRegister }) {
       </div>
 
       <div style={{ flex: "1 1 54%", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <div style={{ width: "100%", maxWidth: 380 }}>
-          <div style={{ display: "flex", gap: 6, marginBottom: 24, background: "#e9dbb4", borderRadius: 4, padding: 4 }}>
+        <div style={{ width: "100%", maxWidth: 420 }}>
+          <h2 className="bh-serif" style={{ fontSize: 32, fontWeight: 700, marginBottom: 10 }}>Selecciona tu perfil</h2>
+          <p style={{ fontSize: 14, color: "#6b5c3f", marginBottom: 22 }}>
+            Elige el acceso que necesitas para gestionar la pastelería.
+          </p>
+
+          <div style={{ display: "grid", gap: 14 }}>
             <button
-              className="bh-btn bh-focus"
-              onClick={() => setMode("login")}
-              style={{ flex: 1, padding: "9px 0", background: mode === "login" ? "var(--forest)" : "transparent", color: mode === "login" ? "var(--cream)" : "var(--forest)" }}
+              className="bh-btn bh-btn-primary bh-focus"
+              onClick={() => selectRole("admin")}
+              disabled={busy}
+              style={{ padding: "18px 18px", justifyContent: "space-between", fontSize: 18 }}
             >
-              Iniciar sesión
+              <span>Admin</span>
+              <span className="bh-mono" style={{ fontSize: 12, opacity: 0.8 }}>Gestión completa</span>
             </button>
+
             <button
-              className="bh-btn bh-focus"
-              onClick={() => setMode("register")}
-              style={{ flex: 1, padding: "9px 0", background: mode === "register" ? "var(--forest)" : "transparent", color: mode === "register" ? "var(--cream)" : "var(--forest)" }}
+              className="bh-btn bh-btn-gold bh-focus"
+              onClick={() => selectRole("vendedor")}
+              disabled={busy}
+              style={{ padding: "18px 18px", justifyContent: "space-between", fontSize: 18 }}
             >
-              Crear cuenta
+              <span>Vendedor</span>
+              <span className="bh-mono" style={{ fontSize: 12, opacity: 0.8 }}>Ventas y stock</span>
             </button>
           </div>
 
-          <h2 className="bh-serif" style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>
-            {mode === "login" ? "Bienvenido de nuevo" : "Crea tu cuenta de cliente"}
-          </h2>
-          <p style={{ fontSize: 13.5, color: "#6b5c3f", marginBottom: 22 }}>
-            {mode === "login" ? "Accede como administrador o como cliente." : "Regístrate para comprar en nuestra tienda."}
-          </p>
-
-          <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {mode === "register" && (
-              <div>
-                <label className="bh-label">Nombre completo</label>
-                <input className="bh-input bh-focus" value={name} onChange={(e) => setName(e.target.value)} placeholder="Anna Weber" required />
-              </div>
-            )}
-            <div>
-              <label className="bh-label">Usuario</label>
-              <input className="bh-input bh-focus" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="usuario" required autoComplete="username" />
-            </div>
-            <div>
-              <label className="bh-label">Contraseña</label>
-              <input
-                className="bh-input bh-focus"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-              />
-            </div>
-            <button className="bh-btn bh-btn-gold bh-focus" type="submit" disabled={busy} style={{ marginTop: 6, padding: "12px 0" }}>
-              {busy ? <Loader2 size={16} className="bh-spin" /> : mode === "login" ? "Entrar" : "Crear cuenta"}
-            </button>
-          </form>
-
           <div
             className="bh-mono"
-            style={{ marginTop: 22, fontSize: 11.5, color: "#8a7a54", background: "#efe3c2", padding: "10px 12px", borderRadius: 4, border: "1px dashed #cbb98a" }}
+            style={{ marginTop: 26, fontSize: 11.5, color: "#8a7a54", background: "#efe3c2", padding: "10px 12px", borderRadius: 4, border: "1px dashed #cbb98a" }}
           >
-            Demo admin → usuario: <b>admin</b> · contraseña: <b>admin123</b>
-            <br />
-            (Registra una cuenta nueva para entrar como cliente)
+            Acceso directo: <b>Admin</b> usa la cuenta maestra y <b>Vendedor</b> entra con un perfil rápido de ventas.
           </div>
         </div>
       </div>

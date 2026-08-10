@@ -3,9 +3,17 @@ import { X } from "lucide-react";
 import { CATEGORIES } from "../data/constants.js";
 
 export default function ProductFormModal({ initial, onClose, onSave }) {
-  const [form, setForm] = useState(
-    initial || { name: "", category: CATEGORIES[0], price: "", stock: "", unit: "unidad", icon: "🍰", desc: "" }
-  );
+  const initialForm = initial || {
+    name: "",
+    category: CATEGORIES[0],
+    price: "",
+    stock: "",
+    unit: CATEGORIES[0] === "Galletas" ? "bolsa (12 galletas)" : "unidad",
+    icon: "🍰",
+    desc: "",
+  };
+
+  const [form, setForm] = useState(initialForm);
   function set(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
   }
@@ -28,7 +36,20 @@ export default function ProductFormModal({ initial, onClose, onSave }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 90px", gap: 10 }}>
             <div>
               <label className="bh-label">Categoría</label>
-              <select className="bh-input bh-focus" value={form.category} onChange={(e) => set("category", e.target.value)}>
+              <select
+                className="bh-input bh-focus"
+                value={form.category}
+                onChange={(e) => {
+                  const nextCategory = e.target.value;
+                  set("category", nextCategory);
+                  if (nextCategory === "Galletas" && form.unit === "unidad") {
+                    set("unit", "bolsa (12 galletas)");
+                  }
+                  if (nextCategory !== "Galletas" && form.unit === "bolsa (12 galletas)") {
+                    set("unit", "unidad");
+                  }
+                }}
+              >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -50,7 +71,12 @@ export default function ProductFormModal({ initial, onClose, onSave }) {
             </div>
             <div>
               <label className="bh-label">Unidad</label>
-              <input className="bh-input bh-focus" value={form.unit} onChange={(e) => set("unit", e.target.value)} />
+              <input
+                className="bh-input bh-focus"
+                value={form.unit}
+                onChange={(e) => set("unit", e.target.value)}
+                placeholder="ej: bolsa (12 galletas)"
+              />
             </div>
           </div>
           <div>

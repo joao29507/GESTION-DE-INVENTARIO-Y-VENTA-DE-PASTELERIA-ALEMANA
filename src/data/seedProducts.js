@@ -9,6 +9,6 @@ export const SEED_PRODUCTS = [
   { id: "p8", name: "Zimtschnecken", category: "Bollería", price: 3.2, stock: 12, unit: "pieza", icon: "🌀", desc: "Rollo de canela glaseado, suave y especiado." },
   { id: "p9", name: "Apfelstrudel", category: "Especialidades", price: 5.9, stock: 8, unit: "porción", icon: "🥧", desc: "Strudel de manzana con canela, pasas y nueces." },
   { id: "p10", name: "Stollen", category: "Especialidades", price: 18.0, stock: 5, unit: "pan", icon: "🎄", desc: "Pan navideño con frutas confitadas, mazapán y azúcar glas." },
-  { id: "p11", name: "Lebkuchen", category: "Galletas", price: 6.5, stock: 0, unit: "bolsa", icon: "🍪", desc: "Galletas de jengibre y especias con glaseado." },
-  { id: "p12", name: "Pfeffernüsse", category: "Galletas", price: 5.2, stock: 14, unit: "bolsa", icon: "🍪", desc: "Bolitas de galleta especiada con pimienta y azúcar glas." },
+  { id: "p11", name: "Lebkuchen", category: "Galletas", price: 6.5, stock: 0, unit: "bolsa (12 galletas)", icon: "🍪", desc: "Bolsa con 12 galletas de jengibre y especias con glaseado." },
+  { id: "p12", name: "Pfeffernüsse", category: "Galletas", price: 5.2, stock: 14, unit: "bolsa (12 galletas)", icon: "🍪", desc: "Bolsa con 12 galletas especiadas con pimienta y azúcar glas." },
 ];

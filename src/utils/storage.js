@@ -1,20 +1,25 @@
 /**
- * Capa de persistencia basada en localStorage.
+ * Capa de persistencia con almacenamiento local y sincronización opcional a Firestore.
  *
- * Imita la forma de la API de almacenamiento usada en el prototipo
- * (get/set/delete/list con una bandera "shared"), para que sea fácil
- * sustituirla más adelante por llamadas reales a un backend/API sin tener
- * que tocar el resto de la aplicación.
- *
- * "shared" no tiene un significado especial aquí (todo vive en el mismo
- * navegador), pero se mantiene el parámetro para preservar la interfaz.
+ * Esto garantiza que los cambios no se pierdan al recargar la página o reiniciar el navegador.
+ * Si Firestore está disponible, se usa también como respaldo remoto.
  */
 import { db } from "./firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+
 const NAMESPACE = "bh_store";
 
 function storageKey(key, shared) {
   return `${NAMESPACE}::${shared ? "shared" : "personal"}::${key}`;
+}
+
+function parseStoredValue(raw) {
+  if (raw === null || raw === undefined) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return raw;
+  }
 }
 
 export const storage = {
@@ -22,7 +27,7 @@ export const storage = {
     try {
       const raw = localStorage.getItem(storageKey(key, shared));
       if (raw === null) return null;
-      return { key, value: raw, shared };
+      return { key, value: parseStoredValue(raw), shared };
     } catch (e) {
       console.error("storage.get error", e);
       return null;
@@ -31,7 +36,8 @@ export const storage = {
 
   async set(key, value, shared = false) {
     try {
-      localStorage.setItem(storageKey(key, shared), value);
+      const raw = JSON.stringify(value);
+      localStorage.setItem(storageKey(key, shared), raw);
       return { key, value, shared };
     } catch (e) {
       console.error("storage.set error", e);
@@ -65,11 +71,20 @@ export const storage = {
 
 export async function loadData(key, shared, fallback) {
   try {
-    const ref = doc(db, "storage", storageKey(key, shared));
-    const snap = await getDoc(ref);
+    const localKey = storageKey(key, shared);
+    const localRaw = localStorage.getItem(localKey);
+    if (localRaw !== null) {
+      return parseStoredValue(localRaw);
+    }
 
-    if (snap.exists()) {
-      return snap.data().value;
+    if (db) {
+      const ref = doc(db, "storage", localKey);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const value = snap.data().value;
+        localStorage.setItem(localKey, JSON.stringify(value));
+        return value;
+      }
     }
 
     return fallback;
@@ -81,12 +96,17 @@ export async function loadData(key, shared, fallback) {
 
 export async function saveData(key, shared, value) {
   try {
-    const ref = doc(db, "storage", storageKey(key, shared));
+    const localKey = storageKey(key, shared);
+    localStorage.setItem(localKey, JSON.stringify(value));
 
-    await setDoc(ref, {
-      value,
-    });
+    if (db) {
+      const ref = doc(db, "storage", localKey);
+      await setDoc(ref, { value });
+    }
+
+    return value;
   } catch (e) {
     console.error("saveData error", e);
+    return value;
   }
 }

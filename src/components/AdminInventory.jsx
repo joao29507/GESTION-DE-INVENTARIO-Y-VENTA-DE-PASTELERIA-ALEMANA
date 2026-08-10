@@ -8,12 +8,23 @@ import ProductFormModal from "./ProductFormModal.jsx";
 export default function AdminInventory({ products, onSave, onDelete }) {
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("Todas");
+  const [searchBy, setSearchBy] = useState("nombre");
   const [modal, setModal] = useState(null); // null | {} | product
   const [confirmDel, setConfirmDel] = useState(null);
 
-  const filtered = products.filter(
-    (p) => (cat === "Todas" || p.category === cat) && p.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = products.filter((p) => {
+    const matchesCategory = cat === "Todas" || p.category === cat;
+    if (!matchesCategory) return false;
+
+    const query = search.trim().toLowerCase();
+    if (!query) return true;
+
+    if (searchBy === "categoria") return p.category.toLowerCase().includes(query);
+    if (searchBy === "precio") return String(p.price).toLowerCase().includes(query);
+    if (searchBy === "descripcion") return p.desc.toLowerCase().includes(query);
+
+    return p.name.toLowerCase().includes(query);
+  });
 
   return (
     <div style={{ padding: 26, maxWidth: 1180, margin: "0 auto" }}>
@@ -25,9 +36,51 @@ export default function AdminInventory({ products, onSave, onDelete }) {
       </div>
 
       <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
-        <div style={{ position: "relative", flex: "1 1 220px" }}>
-          <Search size={15} style={{ position: "absolute", left: 10, top: 12, color: "#8a7a54" }} />
-          <input className="bh-input bh-focus" style={{ paddingLeft: 32 }} placeholder="Buscar producto..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div style={{ position: "relative", flex: "1 1 260px" }}>
+          <div
+            style={{
+              position: "absolute",
+              left: 10,
+              top: 8,
+              fontSize: 11,
+              background: "#efe3c2",
+              color: "var(--forest)",
+              borderRadius: 999,
+              padding: "4px 8px",
+              fontWeight: 700,
+              letterSpacing: ".04em",
+              textTransform: "uppercase",
+              border: "1px solid #d7c58d",
+            }}
+          >
+            {searchBy}
+          </div>
+          <Search size={15} style={{ position: "absolute", left: 98, top: 12, color: "#8a7a54" }} />
+          <input
+            className="bh-input bh-focus"
+            style={{ paddingLeft: 122 }}
+            placeholder={
+              searchBy === "nombre" ? "Buscar producto por nombre..." :
+              searchBy === "categoria" ? "Buscar producto por categoría..." :
+              searchBy === "precio" ? "Buscar producto por precio..." : "Buscar producto por descripción..."
+            }
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <label className="bh-label" style={{ marginBottom: 0 }}>Buscar por</label>
+          <select
+            className="bh-input bh-focus"
+            value={searchBy}
+            onChange={(e) => setSearchBy(e.target.value)}
+            style={{ maxWidth: 170, minWidth: 150 }}
+          >
+            <option value="nombre">Nombre</option>
+            <option value="categoria">Categoría</option>
+            <option value="precio">Precio</option>
+            <option value="descripcion">Descripción</option>
+          </select>
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {["Todas", ...CATEGORIES].map((c) => (
